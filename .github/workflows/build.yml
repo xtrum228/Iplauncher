@@ -20,9 +20,9 @@ jobs:
 
       - name: Fix folder names and missing root file
         run: |
-          if [ -d App ]; then mv App app; fi
-          if [ -d app/src/Main ]; then mv app/src/Main app/src/main; fi
-          if [ -d app/src/main/Java ]; then mv app/src/main/Java app/src/main/java; fi
+          if [ -d App ]; then mkdir -p app; cp -an App/. app/ 2>/dev/null || true; rm -rf App; fi
+          if [ -d app/src/Main ]; then mkdir -p app/src/main; cp -an app/src/Main/. app/src/main/ 2>/dev/null || true; rm -rf app/src/Main; fi
+          if [ -d app/src/main/Java ]; then mkdir -p app/src/main/java; cp -an app/src/main/Java/. app/src/main/java/ 2>/dev/null || true; rm -rf app/src/main/Java; fi
           if [ ! -f build.gradle.kts ]; then
             cat > build.gradle.kts <<'EOT'
           plugins {
