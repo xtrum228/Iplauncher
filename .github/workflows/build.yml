@@ -35,7 +35,14 @@ jobs:
           gradle --version
 
       - name: Build debug APK
-        run: gradle :app:assembleDebug --no-daemon
+        run: |
+          gradle :app:assembleDebug --no-daemon || {
+            echo "=== FILES IN REPO ==="
+            find . -type f -not -path './.git/*' -not -path '*/.gradle/*' -not -path '*/build/*' | sort
+            echo "=== FIRST LINES OF app/build.gradle.kts ==="
+            head -n 5 app/build.gradle.kts || echo "app/build.gradle.kts NOT FOUND"
+            exit 1
+          }
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
