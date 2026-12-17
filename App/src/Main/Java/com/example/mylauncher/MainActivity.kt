@@ -3,8 +3,10 @@ package com.example.mylauncher
 import android.animation.ObjectAnimator
 import android.app.ActivityOptions
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.graphics.drawable.Drawable
 import android.os.Bundle
+import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.MotionEvent
 import android.view.View
@@ -12,6 +14,7 @@ import android.view.ViewGroup
 import android.view.animation.LinearInterpolator
 import android.widget.ImageView
 import android.widget.TextView
+import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.dynamicanimation.animation.DynamicAnimation
 import androidx.dynamicanimation.animation.SpringAnimation
@@ -40,6 +43,7 @@ class MainActivity : AppCompatActivity() {
     private val apps = mutableListOf<AppItem>()
     private val wiggleAnims = mutableListOf<ObjectAnimator>()
     private var editMode = false
+    private var askedDefault = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -54,6 +58,7 @@ class MainActivity : AppCompatActivity() {
         grid.setOnClickListener { stopWiggle() }
 
         loadApps()
+        grid.post { askToBeDefault() }
     }
 
     override fun onResume() {
@@ -81,6 +86,7 @@ class MainActivity : AppCompatActivity() {
 
         apps.clear()
         resolved
+            .filter { it.activityInfo.packageName != packageName }
             .sortedBy { it.loadLabel(pm).toString().lowercase() }
             .forEach {
                 apps.add(
@@ -102,6 +108,30 @@ class MainActivity : AppCompatActivity() {
             onClick = ::onAppTapped,
             onLongPress = ::startWiggle
         )
+    }
+
+    private fun isDefaultHome(): Boolean {
+        val intent = Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+        val info = packageManager.resolveActivity(intent, PackageManager.MATCH_DEFAULT_ONLY)
+        return info?.activityInfo?.packageName == packageName
+    }
+
+    // Если лаунчер открыт как обычное приложение, предлагаем сделать его главным экраном
+    private fun askToBeDefault() {
+        if (askedDefault || isDefaultHome()) return
+        askedDefault = true
+        AlertDialog.Builder(this)
+            .setTitle("Сделать лаунчером по умолчанию?")
+            .setMessage("Выберите MyLauncher как «Главный экран», чтобы он открывался по кнопке «Домой».")
+            .setPositiveButton("Настройки") { _, _ ->
+                try {
+                    startActivity(Intent(Settings.ACTION_HOME_SETTINGS))
+                } catch (e: Exception) {
+                    startActivity(Intent(Settings.ACTION_MANAGE_DEFAULT_APPS_SETTINGS))
+                }
+            }
+            .setNegativeButton("Позже", null)
+            .show()
     }
 
     private fun onAppTapped(view: View, item: AppItem) {
