@@ -1,8 +1,17 @@
 pluginManagement {
-    repositories { google(); mavenCentral(); gradlePluginPortal() }
+    repositories {
+        gradlePluginPortal()
+        google()
+        mavenCentral()
+    }
 }
-dependencyResolution {
-    repositories { google(); mavenCentral() }
+
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+    }
 }
+
 rootProject.name = "MyLauncher"
 include(":app")
